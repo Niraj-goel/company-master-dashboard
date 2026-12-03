@@ -1,7 +1,11 @@
 {
  "changes": [
   {
-   "at": "2026-11-28T09:41:06.243Z",
+   "at": "2026-12-03T11:46:05.818Z",
+   "summary": "Deemed dividend: verdict with reason for every pair, accumulated profits test, LLP columns; print only the open tab"
+  },
+  {
+   "at": "2026-11-28T15:11:06+05:30",
    "summary": "Creditors MIS: Party and Cost centre filters in company drill-down"
   },
   {

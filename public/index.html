@@ -142,6 +142,12 @@ a.doclink:focus-visible{outline:2px solid var(--ledger);outline-offset:2px}
 .mx td.A{background:var(--ok-soft);color:var(--ok)} .mx td.P{background:var(--ledger-soft);color:var(--ledger)}
 .mx td.B{background:var(--seal-soft);color:var(--seal)} .mx td.C,.mx td.W{background:var(--ochre-soft);color:var(--ochre)}
 .mx td.Y{background:var(--seal-soft);color:var(--seal)} .mx td.N{background:var(--ok-soft);color:var(--ok)}
+.mx td.Z,.mxk.Z{background:var(--ochre-soft);color:var(--ochre)} .mx td.Q,.mxk.Q{background:var(--rule);color:var(--muted)}
+.mxk{display:inline-block;min-width:20px;padding:0 5px;border-radius:3px;text-align:center;font-weight:700}
+.mxk.Y{background:var(--seal-soft);color:var(--seal)} .mxk.N{background:var(--ok-soft);color:var(--ok)}
+.mx th.llp1,.mx td.llp1{box-shadow:-3px 0 0 var(--paper),-5px 0 0 var(--ink)}
+.mxwhy{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--ledger);background:var(--paper);font-size:13px}
+#tDD td.small{min-width:320px}
 .mx td:not(.self):hover{outline:2px solid var(--ink)}
 .keyrow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted);margin:8px 0}
 .keyrow span b{display:inline-block;width:20px;text-align:center;border-radius:3px;margin-right:5px}
@@ -184,7 +190,34 @@ th .arw{color:var(--ochre)}
 .subnav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ledger);font-weight:650}
 
 @media (max-width:700px){.mast,main{padding-left:14px;padding-right:14px}.grid2{grid-template-columns:1fr}.toolbar input[type=search]{min-width:0;width:100%}}
-@media print{.mast label,nav.tabs,.toolbar{display:none}.mast{background:#fff;color:#000}[data-panel]{display:block!important}
+/* Print: only the open tab, on A4 landscape, light colours, a heading with tab name and date, headers repeated on every page */
+@media print{
+  :root{--paper:#fff;--sheet:#fff;--ink:#111;--muted:#444;--rule:#bbb;--ledger:#16483F;--ledger-soft:#E3EEEA;--ochre:#7a520a;--ochre-soft:#F6ECD6;
+    --seal:#A8261D;--seal-soft:#F8E3E0;--ok:#1E6B45;--ok-soft:#DFF0E6;color-scheme:light}
+  @page{size:A4 landscape;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body,main{background:#fff!important;color:#111}
+  main{padding:0!important}
+  .mast label,nav.tabs,.ctrls,#who,#banner,#lastUpd,.tk,.tkf,.mxwhy{display:none!important}
+  .toolbar button,.toolbar select,.toolbar input,.toolbar label,.toolbar .seg,.toolbar .lbtn{display:none!important}
+  .mast{background:#fff;color:#111;padding:0 0 4px;border-bottom:2px solid #111}.mast h1{color:#111;font-size:17px;margin:0}#srcLine{color:#444;font-size:10px;margin:2px 0 0}
+  #printHead{display:block!important;font-size:12px;font-weight:600;margin:6px 0 10px}
+  [data-panel].hidden{display:none!important}
+  .panel{border:0;padding:0;margin:0 0 14px;break-inside:auto}
+  h2{break-after:avoid;font-size:14px}
+  .tablewrap{overflow:visible!important;border:0;max-height:none!important}
+  table thead{display:table-header-group}table tfoot{display:table-row-group}
+  tr{break-inside:avoid}th{position:static!important}
+  table{font-size:10px}
+  input,select{border:0!important;background:none!important;appearance:none;-webkit-appearance:none;padding:0!important;color:#111}
+  .mx{font-size:8.5px}.mx td{width:19px;height:16px}.mx th.col{height:120px}
+  #tDD td.small{min-width:0}
+  table{width:100%!important;table-layout:auto}th,td{min-width:0!important;white-space:normal!important;padding:3px 4px!important}
+  table.inp{font-size:9px}
+  .ledger{break-inside:avoid}
+}
+@media print{
+  body.print-mgmt #printHead{display:none!important}
   body.print-mgmt [data-panel]:not([data-panel="mgmt"]),body.print-mgmt #ledger{display:none!important}
   body.print-mgmt #tMg thead{display:table-header-group}body.print-mgmt .ctrls,body.print-mgmt #who,body.print-mgmt #srcLine,body.print-mgmt #lastUpd,body.print-mgmt #banner{display:none!important}body.print-mgmt .mast h1{color:#000}body.print-mgmt main{background:#fff}body.print-mgmt #mgStamp{display:block!important}body.print-mgmt #tMg th{cursor:default}body.print-mgmt #tMg tr{break-inside:avoid}}
 
@@ -313,6 +346,7 @@ fetch("version", {cache: "no-store"}).then(r => r.json()).then(v => { if (!v.tim
 </header>
 
 <main>
+  <div id="printHead" hidden></div>
   <div id="banner" class="banner hidden"></div>
   <dl class="ledger" id="ledger"></dl>
 
@@ -439,9 +473,18 @@ fetch("version", {cache: "no-store"}).then(r => r.json()).then(v => { if (!v.tim
           <button id="mxDD" aria-pressed="false">Deemed dividend exposure</button>
         </div>
       </div>
-      <p class="lead">Rows lend, columns borrow. Click a cell to load that pair into the checker above.</p>
+      <p class="lead">Rows lend, columns borrow. The LLP columns on the right are tested on each partner’s profit share. Point at a cell to see why; click it to see the reason below (and, for a company, load the pair into the checker above).</p>
       <div class="keyrow" id="mxKey"></div>
       <div class="tablewrap" style="padding:8px"><table class="mx" id="mx"></table></div>
+      <p class="mxwhy" id="mxWhy" hidden></p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar" style="margin-bottom:4px"><h2 style="margin:0">Deemed dividend – every lender → borrower pair</h2><span class="sp"></span>
+        <select id="fDD" aria-label="Verdict"><option value="Y?">Y and ? – may be attracted</option><option value="Y">Y – attracted</option><option value="?">? – to assess</option><option value="0">0 – linked, no profits now</option><option value="N">N – not attracted</option><option value="">All pairs</option></select>
+        <button class="lbtn" data-export="dd">Download CSV</button></div>
+      <p class="lead">Sec 2(40)(e) of the Income-tax Act 2025 (earlier Sec 2(22)(e)). A loan by a closely held company is treated as dividend, up to the lender’s accumulated profits, when (a) the borrower holds 10% or more of the lender’s voting power, or (b) someone holding 10% or more of the lender’s voting power holds 20% or more of the borrower (20% of the profit for an LLP or firm). Each person is tested on their own holdings; family holdings are not added together. <span id="ddCounts"></span></p>
+      <div class="tablewrap"><table id="tDD"></table></div>
     </div>
 
     <div class="panel">
@@ -1269,14 +1312,15 @@ function renderLenderAgg(){
 
 /* LLP borrower tests: Sec 185(2) via designated partners' share, deemed dividend via partners' income share */
 function llpTest(L, bname, bEnt, B, asAt){
-  if (L && B) return {route: route(L, B, asAt), routeNow: route(L, B), dd: ddLinks(L, B).length > 0};
+  if (L && B) { const dv = ddVerdict(L, B); return {route: route(L, B, asAt), routeNow: route(L, B), dd: dv.links.length > 0, ddv: dv}; }
   const bf = FINMAP[coKey(bname)];
   if (!L || !bEnt || bEnt.con === "Private company" || !bf || !bf.partners) return {route: "?", dd: null};
   const share = n => bf.partners[Object.keys(bf.partners).find(k => pname(k) === pname(n))] || 0;
   const ldirs = dirNamesByKey(L.key).length ? dirNamesByKey(L.key) : Object.keys(CODE2NAME).filter(k => HC[k].dir === "Y").map(k => CODE2NAME[k]);
   const dirShare = ldirs.reduce((a, d) => a + share(d), 0);
-  const ddHits = CODES.filter(k => L.pct[k] >= 0.1 && CODE2NAME[k] && share(CODE2NAME[k]) >= 20);
-  return {route: L.s185 === "Available" ? "A" : L.s185 === "Provisional" ? "P" : dirShare >= 25 ? "B" : "C", dd: ddHits.length > 0, llpNote: `Lender’s directors hold ${dirShare}% of the LLP (Sec 185(2)(b) test at 25%)${ddHits.length ? `; ${ddHits.map(k => `${CODE2NAME[k]} holds ${(L.pct[k] * 100).toFixed(1)}% of the lender and ${share(CODE2NAME[k])}% of the LLP`).join("; ")}` : ""}.`};
+  const dv = ddVerdict(L, {name: bEnt.name, key: coKey(bEnt.name), llp: true, partners: bf.partners});
+  return {route: L.s185 === "Available" ? "A" : L.s185 === "Provisional" ? "P" : dirShare >= 25 ? "B" : "C", dd: dv.links.length > 0, ddv: dv,
+    llpNote: `Lender’s directors hold ${dirShare}% of the LLP (Sec 185(2)(b) test at 25%).`};
 }
 /* Existing inter-group loans: merged from borrower and lender financial statements */
 let CMP = lsGet("cmp", {});
@@ -1313,7 +1357,7 @@ function renderExisting(){
       const conf = r.bSide != null && r.lSide != null ? (Math.abs(r.diff) < 0.01 ? `<span class="recon ok">Both FS agree</span>` : `<span class="recon bad">Lender FS ₹${L2(r.lSide)} vs borrower FS ₹${L2(r.bSide)} lakh</span>`) : r.bSide != null ? "Borrower FS only" : "Lender FS only";
       return `<tr><td class="name">${esc(r.lender)}</td><td>${esc(r.borrower)}</td><td class="r">${L2(r.amt)}</td><td class="small">${conf}</td>
       <td><span class="stamp ${r.route === "B" ? "bad" : r.route === "C" || r.route === "A" ? "ok" : "na"}" title="${esc(rt(r))}">${r.route}</span>${r.routeNow && r.routeNow !== r.route ? `<div class="sub" style="color:var(--seal)">Now ${r.routeNow} (board changed)</div>` : ""}</td>
-      <td>${r.dd ? `<span class="recon bad">Exposure</span>` : r.dd === false ? "None" : "To assess"}</td>
+      <td title="${esc(r.ddv ? r.ddv.reason : "")}">${!r.ddv ? "To assess" : r.ddv.v === "Y" ? `<span class="recon bad">Up to ₹${L2(r.ddv.ap)} lakh</span>` : r.ddv.v === "0" ? `<span class="recon na">Link, no profits now</span>` : r.ddv.v === "?" ? "To assess" : "None"}</td>
       ${CMP_FIELDS.map(([k]) => req.some(([q]) => q === k) ? `<td><select class="cmp" data-id="${r.id}" data-f="${k}"><option value="">Pending</option><option ${c[k] === "Y" ? "selected" : ""} value="Y">Verified</option><option ${c[k] === "N" ? "selected" : ""} value="N">Not done</option></select></td>` : `<td class="small">Not required</td>`).join("")}
       <td><span class="recon ${done ? "ok" : anyN ? "bad" : "na"}">${done ? "Compliant" : anyN ? "Non-compliant" : "To verify"}</span></td></tr>`; }).join("") +
     `</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">${L2(X.reduce((a, r) => a + r.amt, 0))}</td><td colspan="${CMP_FIELDS.length + 4}"></td></tr></tfoot>`;
@@ -1676,6 +1720,51 @@ function ddLinks(L, B){
   if (B.ownCode && L.pct[B.ownCode] >= 0.1) out.push(`the borrower itself (${B.ownCode}) holds ${(L.pct[B.ownCode]*100).toFixed(1)}% in the lender – a loan to a shareholder`);
   return out;
 }
+
+/* Deemed dividend, Sec 2(40)(e) of the Income-tax Act 2025 (earlier Sec 2(22)(e)): a verdict and its reason for each
+   lender → borrower pair. A loan by a closely held company is deemed dividend, up to its accumulated profits, when
+   (a) the borrower holds 10%+ of the lender's voting power (loan to a shareholder), or (b) a person holding 10%+ of the
+   lender's voting power has a substantial interest in the borrower: 20%+ of its voting power, or 20%+ of its profit if it
+   is an LLP or firm. Each holding is tested on its own; family holdings are not added together. */
+const UNKNOWN_CODES = new Set(["SHB", "SB", "OTHERS"]);
+const holderName = k => CODE2NAME[k] || (HC[k] && HC[k].link) || {SHB:"SHB (not identified)", SB:"SB (not identified)", OTHERS:"Others (not identified)"}[k] || k;
+const pctTxt = v => (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+// LLPs and firms in the group, with each partner's profit share, so they can be tested as borrowers
+function llpBorrowers(){
+  return E.filter(e => e.con !== "Private company").map(e => ({e, f: FINMAP[coKey(e.name)]})).filter(x => x.f && x.f.partners)
+    .map(({e, f}) => ({name: e.name, key: coKey(e.name), llp: true, partners: f.partners}));
+}
+// Share (0–1) that shareholder code k holds in borrower B: voting power in a company, profit share in an LLP / firm.
+// Company partners are matched to their code too (e.g. Alcove Construction as a partner of an LLP).
+function holdIn(B, k){
+  if (!B.llp) return B.pct[k] || 0;
+  const nm = CODE2NAME[k], link = HC[k] && HC[k].link;
+  for (const [p, s] of Object.entries(B.partners))
+    if ((nm && pname(p) === pname(nm)) || NAME2CODE[pname(p)] === k || (link && coKey(p) === coKey(link))) return (+s || 0) / 100;
+  return 0;
+}
+function ddVerdict(L, B){
+  const big = CODES.filter(k => L.pct[k] >= 0.1);                      // 10%+ of the lender's voting power
+  const of = B.llp ? "of the borrower’s profit" : "of the borrower";
+  const links = big.filter(k => holdIn(B, k) >= 0.2).map(k => `${holderName(k)} holds ${pctTxt(L.pct[k])} of the lender and ${pctTxt(holdIn(B, k))} ${of}`);
+  if (!B.llp && B.ownCode && L.pct[B.ownCode] >= 0.1) links.push(`the borrower itself holds ${pctTxt(L.pct[B.ownCode])} of the lender, so this is a loan to a shareholder`);
+  const ap = L.in ? L.in.ap : null;
+  const unk = big.filter(k => UNKNOWN_CODES.has(k) && holdIn(B, k) < 0.2);
+  const unkTxt = unk.length ? ` Not identified: ${unk.map(k => `${k} with ${pctTxt(L.pct[k])} of the lender`).join(", ")}. If they hold 20% of the borrower, this changes.` : "";
+  if (!links.length) {
+    const why = !big.length ? "No one holds 10% of the lender's voting power."
+      : `No one meets both tests. The lender's 10%+ shareholders hold in the borrower: ${big.map(k => `${holderName(k)} ${pctTxt(L.pct[k])} → ${pctTxt(holdIn(B, k))}`).join("; ")}. 20% ${of} is needed.`;
+    return {v: "N", links, ap, reason: why + unkTxt};
+  }
+  const l = `Link: ${links.join("; ")}.`;
+  if (ap == null) return {v: "?", links, ap, reason: `${l} The lender's accumulated profits are not known (financial statements not loaded), so the exposure can't be sized.`};
+  if (ap <= 0) return {v: "0", links, ap, reason: `${l} But the lender has no accumulated profits (₹${L2(ap)} lakh at 31-03-2026), so no deemed dividend arises today. Profits up to the date of each loan count, so test again on every disbursement.`};
+  return {v: "Y", links, ap, reason: `${l} Deemed dividend up to the lender's accumulated profits of ₹${L2(ap)} lakh.`};
+}
+const DD_TXT = {Y: "Attracted: shareholding link and the lender has accumulated profits", "0": "Link exists, but the lender has no accumulated profits today",
+  "?": "Link exists; lender's accumulated profits not known", N: "Not attracted: no 10% / 20% link"};
+const DD_CLS = {Y: "Y", "0": "Z", "?": "Q", N: "N"};
+const DD_ORDER = {Y: 0, "?": 1, "0": 2, N: 3};
 const ROUTE_TXT = {
   A:"Sec 185 exemption available – Sec 186 compliance only",
   P:"Sec 185 exemption likely – confirm borrowings and default position, then Sec 186",
@@ -1686,14 +1775,14 @@ const ROUTE_TXT = {
 
 function renderLoanLedger(){
   const n = LG.length, cnt = s => LG.filter(c => c.s185 === s).length;
-  let dd = 0, pairs = 0; for (const L of LG) for (const B of LG) if (L !== B) { pairs++; if (ddLinks(L, B).length) dd++; }
+  const P = ddPairs(), c = v => P.filter(p => p.d.v === v).length, dd = c("Y");
   const excl = E.length - n;
   $("#loanLedger").innerHTML = [
     ["Companies in scope", INR.format(n), `${excl} entities excluded (no shareholding data / LLP / firm)`],
     ["Sec 185 exemption available", INR.format(cnt("Available")), "Confirmed with lender inputs"],
     ["Exemption provisional", INR.format(cnt("Provisional")), "Only individual shareholders; inputs pending"],
     ["Special Resolution needed", INR.format(cnt("Not available")), (a => a.length > 5 ? a.slice(0, 4).join(", ") + ` and ${a.length - 4} more` : a.join(", "))(LG.filter(c => c.s185 === "Not available").map(c => c.name.replace(/\b(Private|Pvt\.?|Limited|Ltd\.?)\b\.?/gi, "").trim())), "bad"],
-    ["Deemed dividend exposure", `${INR.format(dd)} of ${INR.format(pairs)}`, "Lender–borrower pairs", dd ? "bad" : ""]
+    ["Deemed dividend attracted", `${INR.format(dd)} of ${INR.format(P.length)}`, `Lender–borrower pairs. ${c("?")} to assess (no FS), ${c("0")} linked but lender has no profits`, dd ? "bad" : ""]
   ].map(([k, v, s, c]) => `<div><dt>${k}</dt><dd class="${c || ""}">${v}<small>${esc(s)}</small></dd></div>`).join("");
 }
 
@@ -1708,7 +1797,7 @@ function renderLoanCheck(){
   const out = $("#lnOut");
   if (!L || !B) { out.innerHTML = ""; return; }
   if (L === B) { out.innerHTML = `<p class="small">Lender and borrower are the same company. Choose two different companies.</p>`; return; }
-  const r = route(L, B), dd = ddLinks(L, B);
+  const r = route(L, B), dd = ddLinks(L, B), dv = ddVerdict(L, B);
   const cls = r === "B" ? "sr" : r === "P" ? "prov" : "";
   const bcList = L.bc.map(k => `${k}${HC[k].link ? ` (${HC[k].link})` : ""} ${(L.pct[k]*100).toFixed(2)}%`).join(", ");
   const s185 = r === "W" ? [`${esc(B.name)} is a wholly owned subsidiary of the lender.`, "Exempt under Sec 185(3)(c); no Special Resolution under Sec 186(3) for this loan."]
@@ -1741,7 +1830,7 @@ function renderLoanCheck(){
   const bc = boardChange(E.find(e => coKey(e.name) === L.key) || {}), rBs = route(L, B, "bs");
   const bcNote = bc && rBs !== r ? `<div class="small" style="margin-bottom:4px">Board changed on ${esc(bc.date)} (${esc(bc.added.join(", "))} appointed${bc.prev.length ? `; previously ${esc(bc.prev.join(", "))}` : ""}). Route on the 31-03-2026 board was ${rBs}; the verdict above applies to any new loan, increase or renewal now.</div>` : "";
   const ex = (FINMAP[B.key] || {lenders:[]}).lenders.filter(l => PAN2ENT()[l.pan] && coKey(PAN2ENT()[l.pan].name) === L.key).reduce((a, l) => a + l.amt, 0);
-  out.innerHTML = `<div class="verdict ${cls}"><b>${head}</b>${bcNote}${ex ? `<div style="margin-bottom:4px"><b style="display:inline;font-size:14px">Existing balance:</b> ₹${L2(ex)} lakh outstanding as at 31-03-2026 per the borrower’s financial statements.</div>` : ""}${esc(L.name)} lending to ${esc(B.name.replace(/\.$/, ""))}${dd.length ? ". Deemed dividend exposure: yes." : ". Deemed dividend exposure: no."}</div>
+  out.innerHTML = `<div class="verdict ${cls}"><b>${head}</b>${bcNote}${ex ? `<div style="margin-bottom:4px"><b style="display:inline;font-size:14px">Existing balance:</b> ₹${L2(ex)} lakh outstanding as at 31-03-2026 per the borrower’s financial statements.</div>` : ""}${esc(L.name)} lending to ${esc(B.name.replace(/\.$/, ""))}${dv.v === "Y" ? `. Deemed dividend: attracted, up to ₹${L2(dv.ap)} lakh.` : dv.v === "0" ? ". Deemed dividend: shareholding link exists, but the lender has no accumulated profits today." : dv.v === "?" ? ". Deemed dividend: link exists; lender’s accumulated profits not known." : ". Deemed dividend: not attracted."}</div>
     <div class="steps">
       <div class="step"><h3>Sec 185 – who may lend</h3>${li(s185)}</div>
       <div class="step"><h3>Sec 186 – limits and approvals</h3>${li(s186)}</div>
@@ -1753,24 +1842,52 @@ function renderLoanCheck(){
 function renderMatrix(){
   const short = n => n.replace(/\b(Private|Pvt\.?|Limited|Ltd\.?)\b\.?/gi, "").trim();
   $("#mxRoute").setAttribute("aria-pressed", mxView === "route"); $("#mxDD").setAttribute("aria-pressed", mxView === "dd");
+  const LLPS = llpBorrowers(), COLS = [...LG, ...LLPS];
+  const llpRoute = (L, B) => llpTest(L, B.name, E.find(e => coKey(e.name) === B.key)).route;
+  const cell = (L, B) => {
+    if (mxView === "dd") { const d = ddVerdict(L, B); return {v: d.v, cls: DD_CLS[d.v], why: `${DD_TXT[d.v]}. ${d.reason}`}; }
+    const v = B.llp ? llpRoute(L, B) : route(L, B); return {v, cls: v, why: ROUTE_TXT[v] || ""};
+  };
   $("#mxKey").innerHTML = mxView === "route"
     ? Object.entries(ROUTE_TXT).filter(([k]) => "ABP".includes(k) || LG.some(L => LG.some(B => route(L, B) === k))).map(([k, t]) => `<span><b class="${k}" style="background:var(--${k === "A" ? "ok" : k === "B" ? "seal" : k === "P" ? "ledger" : "ochre"}-soft)">${k}</b>${t}</span>`).join("")
-    : `<span><b style="background:var(--seal-soft);color:var(--seal)">Y</b>10% / 20% shareholder link exists</span><span><b style="background:var(--ok-soft);color:var(--ok)">N</b>No link</span>`;
-  let h = `<thead><tr><th></th>${LG.map(c => `<th class="col" title="${esc(c.name)}">${esc(short(c.name))}</th>`).join("")}</tr></thead><tbody>`;
+    : ["Y", "?", "0", "N"].map(v => `<span><b class="mxk ${DD_CLS[v]}">${v}</b>${DD_TXT[v]}</span>`).join("");
+  let h = `<thead><tr><th></th>${COLS.map((c, j) => `<th class="col${j === LG.length ? " llp1" : ""}" title="${esc(c.name)}">${esc(short(c.name))}${c.llp ? " (LLP)" : ""}</th>`).join("")}</tr></thead><tbody>`;
   LG.forEach((L, i) => {
     h += `<tr><th class="rowh" title="${esc(L.name)}">${esc(short(L.name))}</th>`;
-    LG.forEach((B, j) => {
-      if (i === j) { h += `<td class="self"></td>`; return; }
-      const v = mxView === "route" ? route(L, B) : (ddLinks(L, B).length ? "Y" : "N");
-      h += `<td class="${v}" data-i="${i}" data-j="${j}" title="${esc(L.name)} → ${esc(B.name)}">${v}</td>`;
+    COLS.forEach((B, j) => {
+      if (L === B) { h += `<td class="self"></td>`; return; }
+      const c = cell(L, B);
+      h += `<td class="${c.cls}${j === LG.length ? " llp1" : ""}" data-i="${i}" data-j="${j}" title="${esc(L.name)} → ${esc(B.name)}: ${esc(c.why)}">${c.v}</td>`;
     });
     h += `</tr>`;
   });
   const t = $("#mx"); t.innerHTML = h + `</tbody>`;
   t.querySelectorAll("td[data-i]").forEach(td => td.onclick = () => {
-    $("#lnL").value = td.dataset.i; $("#lnB").value = td.dataset.j; renderLoanCheck();
-    $("#lnL").scrollIntoView({behavior:"smooth", block:"center"});
+    const L = LG[+td.dataset.i], B = COLS[+td.dataset.j], d = ddVerdict(L, B), c = cell(L, B);
+    $("#mxWhy").innerHTML = `<b>${esc(L.name)} → ${esc(B.name)}</b>${mxView === "route" ? `<br>Companies Act: <b>${esc(c.v)}</b> – ${esc(c.why)}` : ""}
+      <br>Deemed dividend: <b class="mxk ${DD_CLS[d.v]}">${d.v}</b> ${esc(DD_TXT[d.v])}.<br>${esc(d.reason)}`;
+    $("#mxWhy").hidden = false;
+    if (!B.llp) { $("#lnL").value = td.dataset.i; $("#lnB").value = td.dataset.j; renderLoanCheck(); }
   });
+  renderDDList();
+}
+// Every lender → borrower pair with its deemed-dividend verdict (companies lend; companies and LLPs / firms borrow)
+function ddPairs(){
+  const out = [];
+  for (const L of LG) for (const B of [...LG, ...llpBorrowers()]) if (L !== B) out.push({L, B, d: ddVerdict(L, B)});
+  return out;
+}
+function renderDDList(){
+  const f = $("#fDD").value, all = ddPairs(), keep = p => !f || f.includes(p.d.v);
+  const rows = all.filter(keep).sort((a, b) => DD_ORDER[a.d.v] - DD_ORDER[b.d.v] || a.L.name.localeCompare(b.L.name) || a.B.name.localeCompare(b.B.name));
+  const n = v => all.filter(p => p.d.v === v).length;
+  $("#ddCounts").textContent = `${n("Y")} attracted · ${n("?")} to assess · ${n("0")} linked, no profits now · ${n("N")} not attracted`;
+  const t = $("#tDD");
+  t.innerHTML = `<thead><tr><th>Lender</th><th>Borrower</th><th>Verdict</th><th class="r">Lender's accumulated profits (₹ lakh)</th><th>Why</th></tr></thead><tbody>` +
+    (rows.map(p => `<tr><td class="name">${esc(p.L.name)}</td><td>${esc(p.B.name)}${p.B.llp ? ` <span class="small">(LLP / firm)</span>` : ""}</td>
+      <td><b class="mxk ${DD_CLS[p.d.v]}">${p.d.v}</b> ${esc(DD_TXT[p.d.v].split(":")[0].split(";")[0])}</td>
+      <td class="r">${p.d.ap == null ? "Not known" : L2(p.d.ap)}</td><td class="small">${esc(p.d.reason)}</td></tr>`).join("") || `<tr><td colspan="5" class="small">No pairs with this verdict.</td></tr>`) + `</tbody>`;
+  t._rows = rows;
 }
 
 function renderLenders(){
@@ -1807,6 +1924,7 @@ function renderLoans(){
 $("#lnL").oninput = renderLoanCheck; $("#lnB").oninput = renderLoanCheck; $("#lnAmt").oninput = renderLoanCheck;
 $("#mxRoute").onclick = () => { mxView = "route"; renderMatrix(); };
 $("#mxDD").onclick = () => { mxView = "dd"; renderMatrix(); };
+$("#fDD").oninput = renderDDList;
 
 /* ================= Cross holding ================= */
 let xhView = "both";
@@ -2023,7 +2141,7 @@ function buildOvFilters(){
 
 
 /* ================= Table toolkit: search, custom filters and sorting for every table ================= */
-const TK_TABLES = {tReg:"Entity register", tCap:"Capital", tFin:"Financial summary", tLenders:"Lenders", tExist:"Existing inter-group loans", mx:"Loan matrix", tLend:"Lender eligibility", tHold:"Shareholder classification", tObs:"Observations", tXH:"Shareholding matrix", tXC:"Inter-corporate holdings", tXS:"Shareholder summary", tXR:"List vs FS", tXO:"Other co-owner companies", tDir:"Director register", tBO:"Beneficial ownership matrix", tBOD:"Beneficial ownership detail"};
+const TK_TABLES = {tReg:"Entity register", tCap:"Capital", tFin:"Financial summary", tLenders:"Lenders", tExist:"Existing inter-group loans", mx:"Loan matrix", tDD:"Deemed dividend pairs", tLend:"Lender eligibility", tHold:"Shareholder classification", tObs:"Observations", tXH:"Shareholding matrix", tXC:"Inter-corporate holdings", tXS:"Shareholder summary", tXR:"List vs FS", tXO:"Other co-owner companies", tDir:"Director register", tBO:"Beneficial ownership matrix", tBOD:"Beneficial ownership detail"};
 const TK_OWN_SORT = new Set(["tReg", "tFin"]);       // these tables keep their own data-level sorting
 const TK = {};
 const TK_OPS = [["contains","contains"],["ncontains","does not contain"],["eq","equals"],["neq","not equal to"],["starts","starts with"],["gt",">"],["gte","≥"],["lt","<"],["lte","≤"],["between","between"],["blank","is blank"],["nblank","is not blank"]];
@@ -2216,8 +2334,10 @@ document.querySelectorAll("[data-export]").forEach(b => b.onclick = () => {
     LG.map(c => [c.name, (c.paid/1e5).toFixed(2), (c.bcPct*100).toFixed(2), (c.threshold/1e5).toFixed(2), c.in.borr ?? "", c.in.def, c.s185, c.in.fr ?? "", c.in.sp ?? "", c.limit == null ? "" : (c.limit/1e5).toFixed(2), c.in.exp ?? "", c.headroom == null ? "" : (c.headroom/1e5).toFixed(2), c.in.ap ?? "", c.parent, "", ""]));
   if (w === "fin") csvDownload("Group_Financials_31-03-2026", ["Entity","Type","Capital","Reserves / current a/c","Net worth","Borrowings CY","Borrowings PY","From directors","From group","Other lenders","Loans given","Inventory / property","Total assets","Total income","Finance cost","Profit / (loss)","Source file","Source unit"],
     finRows().map(r => [r.name, KIND[r.kind], r.f.sc[0], r.f.rs[0].toFixed(2), r.nw.toFixed(2), r.borr.toFixed(2), r.borrPy.toFixed(2), r.split.dir.toFixed(2), r.split.grp.toFixed(2), (r.split.bc + r.split.bank).toFixed(2), r.lg.toFixed(2), r.prop.toFixed(2), r.assets.toFixed(2), r.rev.toFixed(2), r.fin.toFixed(2), r.pat.toFixed(2), r.f.file, r.f.srcUnit || ""]));
+  if (w === "dd") csvDownload("Deemed_Dividend_Pairs", ["Lender", "Borrower", "Borrower type", "Verdict", "Meaning", "Lender accumulated profits (₹ lakh)", "Why"],
+    $("#tDD")._rows.map(p => [p.L.name, p.B.name, p.B.llp ? "LLP / firm" : "Company", p.d.v, DD_TXT[p.d.v], p.d.ap == null ? "" : p.d.ap.toFixed(2), p.d.reason]));
   if (w === "exist") csvDownload("Intergroup_Loans_Existing", ["Lender","Borrower","Amount (₹ lakh)","Route","Deemed dividend exposure",...CMP_FIELDS.map(f => f[1]),"Prepared by","Reviewed by"],
-    existingLoans().map(r => [r.lender, r.borrower, r.amt.toFixed(2), r.route, r.dd ? "Yes" : r.dd === false ? "No" : "To assess", ...CMP_FIELDS.map(([k]) => reqFields(r).some(([q]) => q === k) ? ((CMP[r.id] || {})[k]) || "Pending" : "Not required"), "", ""]));
+    existingLoans().map(r => [r.lender, r.borrower, r.amt.toFixed(2), r.route, !r.ddv ? "To assess" : r.ddv.v === "Y" ? `Yes, up to ${r.ddv.ap.toFixed(2)} lakh` : r.ddv.v === "0" ? "Link, but no accumulated profits now" : r.ddv.v === "?" ? "To assess" : "No", ...CMP_FIELDS.map(([k]) => reqFields(r).some(([q]) => q === k) ? ((CMP[r.id] || {})[k]) || "Pending" : "Not required"), "", ""]));
   if (w === "dir") csvDownload("Director_Register", ["Sr","Name","DIN / DPIN","PAN","PAN check","Date of birth","Age","Aadhaar (masked)","Positions","Company directorships","Entities and designation"],
     drPeople().map((p, i) => { const inf = drInfo(p); return [i + 1, p.name, p.din, inf.pan, drPanCheck(inf.pan, p.name).txt, inf.dob ? inf.dob.split("-").reverse().join("-") : "", drAge(inf.dob), drMask(inf.aad), p.roles.length, drCo(p), p.roles.map(r => `${r.entity} – ${r.desig}`).join("; ")]; }));
   if (w === "mgmt") csvDownload(mgSetup ? "Compliance_registrations" : `Compliance_${$("#mgPer").value}${$("#mgRet").value ? "_" + $("#mgRet").value : $("#mgHead").value ? "_" + $("#mgHead").value : ""}`, $("#tMg")._head, $("#tMg")._rows);
@@ -2434,6 +2554,12 @@ function applyAccess() {
   };
 }
 // Runs after the dashboard script loads: keeps hidden tabs unreachable and drops observations built from withheld data.
+// Print heading: which tab, when, and by whom
+window.addEventListener("beforeprint", () => {
+  const b = document.querySelector("#tabs button[aria-selected=\"true\"]");
+  const tab = b ? (b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent : b.textContent).trim() : "";
+  document.getElementById("printHead").textContent = `${tab} · Printed ${new Date().toLocaleString("en-IN", {day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"})}${ME.name ? " by " + ME.name : ""}`;
+});
 function guardApp() {
   const orig = window.selectTab;
   window.selectTab = tab => {
