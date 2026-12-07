@@ -451,7 +451,7 @@ fetch("version", {cache: "no-store"}).then(r => r.json()).then(v => { if (!v.tim
 
     <div class="panel">
       <h2>Check a proposed loan</h2>
-      <p class="lead">Pick the lending and borrowing company. Conclusions use the shareholding list as on 31-03-2026, paid-up capital from the Company Master and the lender inputs further down this page.</p>
+      <p class="lead">Pick the lending and borrowing company. Conclusions use the shareholding list as on 19-11-2026, paid-up capital from the Company Master and the lender inputs further down this page.</p>
       <div class="pick">
         <label>Lender<select id="lnL"></select></label>
         <label>Borrower<select id="lnB"></select></label>
@@ -522,7 +522,7 @@ fetch("version", {cache: "no-store"}).then(r => r.json()).then(v => { if (!v.tim
       <dl class="ledger" id="boLedger" style="border-top-color:var(--seal)"></dl>
       <div class="panel">
         <div class="toolbar" style="margin-bottom:4px"><h2 style="margin:0">Look-through beneficial ownership by individual</h2><span class="sp"></span>
-          <select id="boSrc" aria-label="Shareholding source"><option value="list">Source: shareholding list 31-03-2026</option><option value="fs">Source: financial statements where loaded</option></select>
+          <select id="boSrc" aria-label="Shareholding source"><option value="list">Source: shareholding list 19-11-2026</option><option value="fs">Source: financial statements where loaded</option></select>
           <select id="boCl" aria-label="Cluster"><option value="Alcove / Shroff group">Alcove / Shroff group</option><option value="Co-owner group (Sarda until Sep 2026)">Co-owner group (Sarda until Sep 2026)</option><option value="">All entities</option></select>
           <div class="seg" role="group" aria-label="Value shown"><button data-bov="eff" aria-pressed="true">Effective %</button><button data-bov="dir" aria-pressed="false">Direct %</button><button data-bov="ind" aria-pressed="false">Indirect %</button></div>
         </div>
@@ -538,7 +538,7 @@ fetch("version", {cache: "no-store"}).then(r => r.json()).then(v => { if (!v.tim
     <div data-xpane="hold">
     <dl class="ledger" id="xhLedger" style="border-top-color:var(--c-firm)"></dl>
     <div class="panel">
-      <div class="toolbar" style="margin-bottom:4px"><h2 style="margin:0">Shareholding matrix – shareholding list as on 31-03-2026</h2><span class="sp"></span>
+      <div class="toolbar" style="margin-bottom:4px"><h2 style="margin:0">Shareholding matrix – shareholding list as on 19-11-2026</h2><span class="sp"></span>
         <div class="seg" role="group" aria-label="Matrix values"><button data-xv="both" aria-pressed="true">Shares and %</button><button data-xv="shares" aria-pressed="false">No. of shares</button><button data-xv="pct" aria-pressed="false">% holding</button></div></div>
       <p class="lead">Rows are companies, columns are shareholders. Shading deepens with the % held; corporate shareholders are highlighted in the header. Bottom row counts the companies each shareholder holds.</p>
       <div class="tablewrap"><table id="tXH"></table></div>
@@ -734,7 +734,7 @@ function observations(E){
   const capMiss = E.filter(e => e.con === "Private company" && (e.auth == null || e.paid == null));
   if (capMiss.length) add("High", `${capMiss.length} companies`, `Authorised / paid-up capital not captured: ${list(capMiss.map(e => e.name))}.`, "Update from MCA master data or the latest MGT-7. If any company is struck off or amalgamated, record its status instead.");
   const noShare = E.filter(e => e.con === "Private company" && e.shares == null);
-  if (noShare.length) add("Medium", `${noShare.length} companies`, `Not covered in the shareholding list as on 31-03-2026: ${list(noShare.map(e => e.name))}.`, "Confirm current status (active, dormant, struck off, amalgamated) and add to the shareholding list if active.");
+  if (noShare.length) add("Medium", `${noShare.length} companies`, `Not covered in the shareholding list as on 19-11-2026: ${list(noShare.map(e => e.name))}.`, "Confirm current status (active, dormant, struck off, amalgamated) and add to the shareholding list if active.");
   for (const e of E.filter(e => e.recon === "bad"))
     add("High", e.name, `Paid-up capital ₹${lakh(e.paid)} lakh does not equal ${INR.format(e.shares)} shares × ₹${e.fv} = ₹${lakh(e.shares * e.fv)} lakh (implied ₹${INR2.format(e.paid / e.shares)} per share).`, "Reconcile with register of members, SH-7 / PAS-3 filings and audited balance sheet; check for preference or partly paid shares.");
   const gNA = E.filter(e => !e.gst && e.projects.some(p => !/no project|not stated/i.test(p)));
@@ -762,7 +762,7 @@ function load(rows, src){
   E = rows.filter(r => r.name).map(enrich);
   for (const e of E) { const m = typeof mcaFor === "function" ? mcaFor(e) : null; if (m && m.type === "company" && e.paid == null && m.paid != null) { e.paid = m.paid; e.auth = m.auth; e.capSrc = "MCA"; e.recon = e.shares == null ? "noshare" : Math.abs(e.shares * (e.fv || 10) + (e.pref || 0) - e.paid) < 1000 ? "ok" : "bad"; } }
   OBS = observations(E); SRC = src;
-  $("#srcLine").textContent = `Source: ${src.file} (${E.length} entities)  |  Shareholding 31-03-2026  |  Financial statements: ${FIN.length} entities, FY 2025-26`;
+  $("#srcLine").textContent = `Source: ${src.file} (${E.length} entities)  |  Shareholding 19-11-2026  |  Financial statements: ${FIN.length} entities, FY 2025-26`;
   buildFilters(); renderAll();
 }
 
@@ -1209,8 +1209,8 @@ const FIN = (SEED.fin || []).map(f => ({...f, key: coKey(f.name)}));
 const FINMAP = Object.fromEntries(FIN.map(f => [f.key, f]));
 const PAN2ENT = () => Object.fromEntries(E.filter(e => e.pan).map(e => [e.pan, e]));
 const pname = n => norm(n);
-const NAME2CODE = {ajaykumarshroff:"AKS", archanashroff:"ARS", yashaswishroff:"YSS", yashasvishroff:"YSS", aakritishroff:"AAK"};
-const CODE2NAME = {AKS:"Ajay Kumar Shroff", ARS:"Archana Shroff", YSS:"Yashaswi Shroff", AAK:"Aakriti Shroff"};
+const NAME2CODE = {amarnathshroff:"ANS", ajaykumarshroff:"AKS", archanashroff:"ARS", yashaswishroff:"YSS", yashasvishroff:"YSS", aakritishroff:"AAK"};
+const CODE2NAME = {ANS:"Amar Nath Shroff", AKS:"Ajay Kumar Shroff", ARS:"Archana Shroff", YSS:"Yashaswi Shroff", AAK:"Aakriti Shroff"};
 function lenderType(l){ if (l.type === "dir" || l.type === "bank") return l.type; if (l.type === "grp" || PAN2ENT()[l.pan]) return "grp"; return "bc"; }
 const LTYPE = {dir:"Director / relative", grp:"Group entity", bc:"Other body corporate / others", bank:"Bank / NBFC (secured)"};
 const KIND = {company:"Company", llp:"LLP", firm:"Firm"};
@@ -1401,7 +1401,7 @@ function finObservations(){
   for (const f of FIN.filter(f => f.fsHold)) {
     const h = SEED.holdings.find(x => coKey(x.name) === f.key); if (!h) continue;
     const diffs = Object.entries(f.fsHold).map(([n, s]) => { const code = NAME2CODE[pname(n)] || (PAN2ENT() && Object.entries(HC).find(([, v]) => v.link && coKey(v.link) === coKey(n)) || [])[0]; return {n, s, list: code ? h.h[code] || 0 : null}; }).filter(d => d.list !== d.s);
-    if (diffs.length) add("High", finRows().find(r => r.f.key === f.key).name, `Shareholding in the financial statements does not agree with the shareholding list as on 31-03-2026: ${diffs.map(d => `${d.n} ${INR.format(d.s)} shares per FS vs ${d.list == null ? "not in list" : INR.format(d.list) + " per list"}`).join("; ")}.`,
+    if (diffs.length) add("High", finRows().find(r => r.f.key === f.key).name, `Shareholding in the 31-03-2026 financial statements differs from the shareholding list as on 19-11-2026 (check for transfers after 31-03-2026): ${diffs.map(d => `${d.n} ${INR.format(d.s)} shares per FS vs ${d.list == null ? "not in list" : INR.format(d.list) + " per list"}`).join("; ")}.`,
       "Reconcile the register of members, SH-4 transfers and MGT-7. Update the shareholding list – it drives the Sec 185 exemption and deemed dividend tests.");
   }
   const dirAmt = {}; FIN.forEach(f => f.lenders.filter(l => l.type === "dir").forEach(l => { const n = /^loans from director/i.test(l.name) ? "Director(s) of AN Industries" : l.name; dirAmt[n] = (dirAmt[n] || 0) + l.amt; }));
@@ -1658,14 +1658,24 @@ $("#docIn").onchange = async ev => {
 
 /* ================= Inter-group loans ================= */
 const CODES = SEED.codes;
-const HOLD_DEFAULT = {
+// Known shareholder codes. Any other code in the Shareholders tab is set up from its name: a name with Pvt / Ltd is a
+// body corporate linked to that company, anything else an individual not assumed to be a director.
+const HOLD_BASE = {
+  ANS:{t:"Individual", dir:"Y", link:""},
   AKS:{t:"Individual", dir:"Y", link:""}, ARS:{t:"Individual", dir:"Y", link:""}, YSS:{t:"Individual", dir:"Y", link:""}, AAK:{t:"Individual", dir:"Y", link:""},
   ACPL:{t:"Body corporate", dir:"N", link:"Alcove Construction Pvt. Ltd."}, AHPL:{t:"Body corporate", dir:"N", link:"Amba Highrise Pvt. Ltd."},
   RBPL:{t:"Body corporate", dir:"N", link:"Ratnakar Buildings Pvt. Ltd."}, SHB:{t:"Individual", dir:"N", link:""}, SB:{t:"Individual", dir:"N", link:""},
   OTHERS:{t:"Body corporate", dir:"N", link:""}
 };
-const HOLD_NOTE = {SHB:"Assumed – confirm", SB:"Assumed – confirm", OTHERS:"Conservative – confirm", ACPL:"Group company", AHPL:"Group company", RBPL:"Group company"};
+const holderDefault = k => {
+  const n = String((SEED.holderNames || {})[k] || "").trim(), corp = /\b(pvt|private|ltd|limited)\b/i.test(n);
+  return {t: corp ? "Body corporate" : "Individual", dir: "N", link: corp ? n : ""};
+};
+const HOLD_DEFAULT = Object.fromEntries([...new Set([...Object.keys(HOLD_BASE), ...CODES])].map(k => [k, HOLD_BASE[k] || holderDefault(k)]));
+const HOLD_NOTE = {SHB:"Assumed – confirm", SB:"Assumed – confirm", OTHERS:"Conservative – confirm", ACPL:"Group company", AHPL:"Group company", RBPL:"Group company",
+  ANS:"Promoter – assumed director", ...Object.fromEntries(CODES.filter(k => !HOLD_BASE[k]).map(k => [k, holderDefault(k).t === "Body corporate" ? "Group / co-owner company" : "Individual – confirm"]))};
 let HC = Object.assign(structuredClone(HOLD_DEFAULT), lsGet("hold", {}));
+const isCorpCode = k => k !== "OTHERS" && HC[k] && HC[k].t === "Body corporate" && !!HC[k].link;   // a named company shareholder
 let LIN = lsGet("lenderInputs", {});            // key -> {borr, def, fr, sp, exp, ap}
 let mxView = "route";
 let LG = [];                                      // loan-group companies
@@ -1929,7 +1939,7 @@ $("#fDD").oninput = renderDDList;
 /* ================= Cross holding ================= */
 let xhView = "both";
 const HN = SEED.holderNames || {};
-const isCorp = n => /\b(pvt|private|ltd|limited|llp)\b/i.test(n) || ["ACPL","AHPL","RBPL"].includes(n);
+const isCorp = n => /\b(pvt|private|ltd|limited|llp)\b/i.test(n) || isCorpCode(n);
 const hName = code => HN[code] || code;
 const shortCo = n => n.replace(/\b(Private|Pvt\.?|Limited|Ltd\.?)\b\.?/gi, "").replace(/\s+/g, " ").trim();
 const cluster = n => /sarda|piyashi|mainak|natin|nitya|pranay|vishan|raj ?mukut|mooldhan|jupiter|jagriti|limelight|mandar|millenium|beltas/i.test(n) ? "Co-owner group (Sarda until Sep 2026)" : /shroff|alcove|amba|jaya|ratnakar|asps|an industries|baid|^(AKS|ARS|YSS|AAK|ACPL|AHPL|RBPL)$/i.test(n) ? "Alcove / Shroff group" : "Not identified";
@@ -1942,14 +1952,14 @@ function xhCorporateLinks(){
     const k = coKey(holder) + ">" + coKey(investee); if (seen.has(k)) { const l = links.find(x => x.k === k); if (l && !l.src.includes(src)) l.src += "; " + src; return; }
     seen.add(k); links.push({k, holder, investee, qty, total, pct: total ? qty / total * 100 : 0, unit, src});
   };
-  for (const c of xhList()) for (const [code, n] of Object.entries(c.h)) if (["ACPL","AHPL","RBPL"].includes(code)) add(hName(code), c.name, n, c.tot, "shares", "Shareholding list");
+  for (const c of xhList()) for (const [code, n] of Object.entries(c.h)) if (isCorpCode(code)) add(hName(code), c.name, n, c.tot, "shares", "Shareholding list");
   for (const x of SEED.xh || []) for (const [h, n] of Object.entries(x.holders)) if (isCorp(h) && !/^other/i.test(h)) add(h, x.investee, n, x.total, x.unit, x.src);
   return links.map(l => ({...l, rel: /llp/i.test(l.investee) ? `Partner – ${l.pct.toFixed(2)}% of capital` : l.pct > 50 ? "Subsidiary (> 50%)" : l.pct >= 20 ? "Associate (≥ 20%)" : "Investment (< 20%)", cl: cluster(l.holder + " " + l.investee)}));
 }
 function renderXhLedger(){
   const L = xhCorporateLinks(), C = xhList();
   const subs = L.filter(l => l.pct > 50 && !/llp/i.test(l.investee)), assoc = L.filter(l => l.pct >= 20 && l.pct <= 50 && !/llp/i.test(l.investee));
-  const withCorp = C.filter(c => Object.keys(c.h).some(k => ["ACPL","AHPL","RBPL","OTHERS"].includes(k)));
+  const withCorp = C.filter(c => Object.keys(c.h).some(k => (isCorpCode(k) || k === "OTHERS")));
   const circ = L.filter(a => L.some(b => coKey(b.holder) === coKey(a.investee) && coKey(b.investee) === coKey(a.holder)));
   $("#xhLedger").innerHTML = [
     ["Companies in shareholding list", C.length, `${Object.keys(HN).length} shareholder codes`],
@@ -1970,7 +1980,7 @@ function renderXhMatrix(){
     const txt = xhView === "shares" ? INR.format(n) : xhView === "pct" ? p.toFixed(2) + "%" : `${INR.format(n)}<div class="sub">${p.toFixed(2)}%</div>`;
     return `<td class="r" data-v="${v}" style="${heat(p)}">${txt}</td>`; };
   t.innerHTML = `<thead><tr><th>Company</th>${codes.map(k => `<th class="r" title="${esc(hName(k))}" style="${isCorp(k) || k === "OTHERS" ? "color:var(--seal)" : ""}">${k}<div class="sub" style="white-space:normal;min-width:80px">${esc(hName(k).replace(/ \(not identified\)/, ""))}</div></th>`).join("")}<th class="r">Total shares</th><th class="r">Corporate holding %</th><th>Largest holder</th></tr></thead><tbody>` +
-    C.map(c => { const corp = codes.filter(k => ["ACPL","AHPL","RBPL","OTHERS"].includes(k)).reduce((a, k) => a + (c.h[k] || 0), 0) / c.tot * 100;
+    C.map(c => { const corp = codes.filter(k => (isCorpCode(k) || k === "OTHERS")).reduce((a, k) => a + (c.h[k] || 0), 0) / c.tot * 100;
       const top = Object.entries(c.h).sort((a, b) => b[1] - a[1])[0];
       return `<tr><td class="name">${esc(c.name)}</td>${codes.map(k => cell(c.h[k] || 0, c.tot)).join("")}<td class="r" data-v="${c.tot}"><b>${INR.format(c.tot)}</b></td><td class="r" data-v="${corp}">${corp ? `<span class="recon bad">${corp.toFixed(2)}%</span>` : "–"}</td><td data-v="${esc(hName(top[0]))}">${esc(hName(top[0]))} (${(top[1] / c.tot * 100).toFixed(2)}%)</td></tr>`; }).join("") +
     `</tbody><tfoot><tr><td>Companies held</td>${codes.map(k => `<td class="r">${C.filter(c => c.h[k]).length}</td>`).join("")}<td class="r">${C.length}</td><td></td><td></td></tr></tfoot>`;

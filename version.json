@@ -1,7 +1,11 @@
 {
  "changes": [
   {
-   "at": "2026-12-03T11:46:05.818Z",
+   "at": "2026-12-07T09:05:07.283Z",
+   "summary": "Shareholding list 19-11-2026: handle any new shareholder code, new company holders in cross holding and loans"
+  },
+  {
+   "at": "2026-12-03T17:16:06+05:30",
    "summary": "Deemed dividend: verdict with reason for every pair, accumulated profits test, LLP columns; print only the open tab"
   },
   {
@@ -55,10 +59,6 @@
   {
    "at": "2026-11-16T11:41:25+05:30",
    "summary": "Add package.json so hosts detect the Node app"
-  },
-  {
-   "at": "2026-11-16T11:35:39+05:30",
-   "summary": "first commit"
   }
  ]
 }
